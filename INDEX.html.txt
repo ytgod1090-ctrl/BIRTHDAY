@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Queen's Birthday | Final Edition</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,900;1,400&family=Poppins:wght@100;300;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #d4af37;
+            --ruby: #8e1624;
+            --bg: #050505;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #bg-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; opacity: 0.8;
+        }
+
+        .container { position: relative; z-index: 10; max-width: 1200px; margin: 0 auto; }
+
+        section {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 40px;
+            box-sizing: border-box;
+        }
+
+        /* --- THE ZERO-GLITCH ENVELOPE (Layered Slide System) --- */
+        .envelope-container {
+            position: relative;
+            width: 320px; height: 200px;
+            background: #1a0101; /* Inner back background */
+            margin: 60px auto;
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            overflow: visible; /* Allows letter to rise out */
+            box-shadow: 0 30px 60px rgba(0,0,0,1);
+        }
+
+        /* The Lid (Static V-Shape) */
+        .lid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 120px;
+            background: var(--gold);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            z-index: 50;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Slide Lid up instead of folding */
+        .is-open .lid { transform: translateY(-100px) scaleY(0.8); opacity: 0; }
+
+        /* The Paper (Hidden inside) */
+        .paper {
+            position: absolute; top: 10px; left: 5%;
+            width: 90%; height: 180px;
+            background: #fff; color: #111;
+            padding: 25px; box-sizing: border-box;
+            border-radius: 4px; z-index: 30;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Slide paper up */
+        .is-open .paper { transform: translateY(-140px); z-index: 60; }
+
+        /* The Front Pocket (V-Shape) - Always on top */
+        .pocket {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: var(--ruby);
+            clip-path: polygon(0 40%, 50% 80%, 100% 40%, 100% 100%, 0 100%);
+            z-index: 40;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .hero-title {
+            font-family: 'Playfair Display';
+            font-size: 5rem; font-weight: 900;
+            background: linear-gradient(to bottom, var(--gold) 20%, #fff 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin: 0; line-height: 1;
+        }
+
+        .luxe-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 50px; border-radius: 40px;
+            max-width: 600px; width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .btn-gold {
+            background: none; border: 1px solid var(--gold);
+            color: var(--gold); padding: 18px 60px; border-radius: 100px;
+            text-transform: uppercase; letter-spacing: 5px;
+            font-size: 0.8rem; cursor: pointer; transition: 0.4s;
+            margin-top: 40px; font-weight: 600;
+        }
+
+        .btn-gold:hover { background: var(--gold); color: black; box-shadow: 0 0 40px var(--gold); }
+    </style>
+</head>
+<body x-data="{ act: 1, open: false }">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        
+        <template x-if="act === 1">
+            <section class="animate__animated animate__fadeIn">
+                <p style="letter-spacing: 10px; color: var(--gold);">KHUCHU PUCHU</p>
+                <h1 class="hero-title">Happy <br> Birthday.</h1>
+                <p style="font-weight: 100; margin-top: 28px; opacity: 1.0;">Khushu Kumawat</p>
+                <button class="btn-gold" @click="act = 2; triggerConfetti()">Mwaaah Tap kr idhr</button>
+            </section>
+        </template>
+
+        <template x-if="act === 2">
+            <section class="animate__animated animate__fadeIn">
+                <h2 style="font-family: 'Playfair Display'; font-style: italic; color: var(--god);">KHOL ISSE</h2>
+                <div class="envelope-container" :class="open ? 'is-open' : ''" @click="open = !open">
+                    <div class="lid"></div>
+                    <div class="paper">
+                        "Ladli bachu aaj 18 ki hogyi, ab toh kafi badi ho gyi, but patti ki baat toh aap hi sunoge na, and patti aapki, Aap unki Mumma ho" ✨
+                    </div>
+                    <div class="pocket"></div>
+                </div>
+                <button x-show="open" class="btn-gold animate__animated animate__fadeInUp" @click="act = 3">View the Memoirs</button>
+            </section>
+        </template>
+
+        <template x-if="act === 3">
+            <section class="animate__animated animate__fadeInRight">
+                <div class="luxe-card">
+                    <h3 style="color: var(--gold); font-family: 'Playfair Display'; font-size: 2rem;">Chapter I: Teri Pehli Jhalak</h3>
+                    <p style="line-height: 2; font-weight: 200; opacity: 0.8;">Gawar tujhe dekh kr tab bhi pagal hua tha and abhi bhi hota hu, meri nazar se dekh ki tu kitni sundr hai, I always loved you and always will</p>
+                    <button class="btn-gold" @click="act = 4">Next Chapter</button>
+                </div>
+            </section>
+        </template>
+
+        <template x-if="act === 4">
+            <section class="animate__animated animate__fadeInLeft">
+                <div class="luxe-card">
+                    <h3 style="color: var(--gold); font-family: 'Playfair Display'; font-size: 2rem;">Chapter II: TUM</h3>
+                    <p style="line-height: 2; font-weight: 200; opacity: 0.8;">Tu meri life ka best part hai, and mai na apn dono ko ek dusre ke saath grow hote hue dekhna chahta hu, mai sari khusiya tere saath celebrate krna chahta hu</p>
+                    <button class="btn-gold" @click="act = 5">Next Chapter</button>
+                </div>
+            </section>
+        </template>
+
+        <template x-if="act === 5">
+            <section class="animate__animated animate__fadeInUp">
+                <div class="luxe-card">
+                    <h3 style="color: var(--gold); font-family: 'Playfair Display'; font-size: 2rem;">Chapter III: Forever</h3>
+                    <p style="line-height: 2; font-weight: 200; opacity: 0.8;">My birthday wish for you is simple: ki tu ek baar dekh sake khud ko meri nazro se, mai kitna hi ladu , but pyaar sabse zyaada krta hu and tera hi rahunga hamesha (Forever....</p>
+                    <button class="btn-gold" @click="act = 6">Final Words</button>
+                </div>
+            </section>
+        </template>
+
+        <template x-if="act === 6">
+            <section class="animate__animated animate__zoomIn">
+                <h1 class="hero-title" style="font-size: 3.5rem;">My Promise.</h1>
+                <p style="max-width: 550px; line-height: 2.2; font-weight: 200; margin-top: 30px; opacity: 0.9;">
+                    Tu meri hai, and isko kabhi change nhi hone dunga and mai tera hu, apne beech mai kisi aur ko kabhi nhi laaunga mai sirf tujh se pyaar krta hu, and tujh se pyaar leta hu, Jo ki sukoon hai mere liye.
+                </p>
+                <button class="btn-gold" @click="act = 7; triggerFinal()">Final Blow</button>
+            </section>
+        </template>
+
+        <template x-if="act === 7">
+            <section class="animate__animated animate__fadeIn">
+                <h1 class="hero-title">Happy <br> Birthday!</h1>
+                <p style="color: var(--gold); letter-spacing: 5px; margin-top: 20px;">LONG LIVE BETU</p>
+                <div style="margin-top: 50px; font-size: 2.5rem;">🎂 👑 💎 🥂</div>
+                <button class="btn-gold" onclick="location.reload()">YE DABAYEGI TOH FIRSE START HOGA SAB</button>
+            </section>
+        </template>
+
+    </div>
+
+    <script>
+        // High-Performance Particle Engine
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 20;
+                this.size = Math.random() * 15 + 5;
+                this.speed = Math.random() * 1 + 0.5;
+                this.opacity = Math.random() * 0.5;
+                this.icon = ['✨', '👑', '❤️', '🎈'][Math.floor(Math.random()*4)];
+            }
+            update() {
+                this.y -= this.speed;
+                if(this.y < -50) this.reset();
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px serif`;
+                ctx.fillText(this.icon, this.x, this.y);
+            }
+        }
+
+        for(let i=0; i<40; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function triggerConfetti() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#d4af37', '#ffffff'] });
+        }
+
+        function triggerFinal() {
+            const end = Date.now() + (10 * 1000);
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0 }, colors: ['#d4af37'] });
+                confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1 }, colors: ['#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
